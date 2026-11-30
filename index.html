@@ -102,6 +102,25 @@
   #shop { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: var(--bg); }
   @media (prefers-reduced-motion: reduce) { #wait *, #wait *::before { animation: none !important; } .wave { opacity: .3; } }
 </style>
+
+<style>
+  /* 💳 the thank-you card, back from Stripe */
+  #ty { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; background: var(--bg); color: var(--text); font-family: var(--font, system-ui), -apple-system, "Segoe UI", Roboto, sans-serif; animation: tyIn .7s ease both; }
+  #ty, #ty * { box-sizing: border-box; }
+  #ty .card { max-width: 520px; width: 100%; text-align: center; padding: 34px 26px 28px; border-radius: 26px; background: color-mix(in srgb, var(--soft) 55%, transparent); border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--brand) 55%, transparent); }
+  #ty .glow { font-size: 46px; line-height: 1; margin-bottom: 10px; animation: tyGlow 3s ease-in-out infinite; }
+  #ty .kick { font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--brand); margin: 0 0 8px; }
+  #ty h1 { margin: 0 0 14px; font-size: clamp(24px, 6vw, 32px); line-height: 1.2; }
+  #ty p { margin: 0 0 14px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+  #ty p.mail { color: var(--text); padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--brand) 9%, transparent); }
+  #ty b { color: var(--text); }
+  #ty .go { display: inline-block; margin: 8px 0 6px; padding: 15px 28px; border-radius: 999px; background: var(--brand); color: var(--bg); font-weight: 800; font-size: 17px; text-decoration: none; box-shadow: 0 12px 28px -10px var(--brand); transition: transform .2s; }
+  #ty .go:hover { transform: translateY(-2px) scale(1.02); }
+  #ty .fine { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+  #ty .alt { background: none; border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent); color: var(--text); border-radius: 999px; padding: 10px 20px; font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; }
+  @keyframes tyIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes tyGlow { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); } 50% { transform: scale(1.08); filter: drop-shadow(0 0 14px var(--brand)); } }
+</style>
 </head>
 <body>
 <div id="wait">
@@ -146,6 +165,8 @@
   var q = new URLSearchParams(location.search); if (!q.get('shop')) q.set('shop', SHOP); q.delete('via'); q.delete('api');
   /* 💳 ?pay=card (the Card button and the payment emails): straight to Stripe's secure checkout; their order page shows meanwhile */
   if (q.get('pay') === 'card' && (q.get('ps') || q.get('shop'))) { var ptok = q.get('ps') || q.get('shop'); fetch(EXEC + '?' + q.toString() + '&api=pay').then(function (r) { return r.json(); }).then(function (d) { if (d && d.url) location.replace(d.url); }).catch(function () {}); q.delete('pay'); q.delete('ps'); q.set('shop', ptok); try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
+  /* 💳 back from Stripe (?sid=…): a thank-you card with a way straight into their portal (instead of waiting on the whole shop page) */
+  var SID = /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(q.get('sid') || '') ? q.get('sid') : ''; q.delete('sid'); if (SID) { try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
   var google_url = EXEC + '?' + q.toString();
   /* 🎧 a customer portal link: their own loader (their Supplybot and name, remembered from their last visit on this device) */
   var PTL = q.get('portal') === '1', PTL_CL = null;
@@ -177,7 +198,7 @@
      page loads, since that replaces this page's head. */
   var ICON = '', ICON_SRC = '';
   function putIcon(after) { var hd = document.head || document.getElementsByTagName('head')[0]; if (!hd) return;
-    var l = hd.querySelector('link[rel~="icon"]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; hd.appendChild(l); } l.type = 'image/png'; var fav = '', site = ''; try { fav = (after || window.__sbIn) ? localStorage.getItem('sbFavIco') || '' : ''; site = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} l.href = fav || ICON || site || 'favicon.png'; }
+    var l = hd.querySelector('link[rel~="icon"]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; hd.appendChild(l); } l.type = 'image/png'; var fav = '', site = ''; try { fav = (after || window.__sbIn) && /[?&]portal=/.test(location.search) ? localStorage.getItem('sbFavIco') || '' : ''; site = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} var bk = ''; try { var B = typeof BAKED !== 'undefined' && BAKED; bk = B ? [B.company, B.logo].filter(function (v) { return /^data:image\/(png|jpeg|webp);base64,/.test(v || ''); })[0] || '' : ''; } catch (x) {} l.href = fav || ICON || site || bk || 'favicon.png'; }
   function setIcon(src) { if (!src || src === ICON_SRC) return; ICON_SRC = src; var im = new Image();
     im.onload = function () { try { var W = im.naturalWidth, H = im.naturalHeight, t = document.createElement('canvas'); t.width = W; t.height = H; var g = t.getContext('2d'); g.drawImage(im, 0, 0);
         var d = g.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1;
@@ -283,7 +304,28 @@
       })
       .catch(function () { reason('Couldn’t reach the shop yet: trying again.'); again(); });
   }
-  load();
+  function el(tag, cls, txt) { var x = document.createElement(tag); if (cls) x.className = cls; if (txt != null) x.textContent = txt; return x; }
+  function showThanks(d) {
+    try { clearInterval(__sbLdT); } catch (x) {} var w = document.getElementById('wait'); if (w) w.style.display = 'none';
+    var ty = el('div'), c = el('div', 'card'); ty.id = 'ty'; ty.setAttribute('role', 'dialog'); ty.setAttribute('aria-label', 'Thank you');
+    c.appendChild(el('div', 'glow', '✨')); c.appendChild(el('p', 'kick', 'Payment received · order ' + (d.no || '')));
+    c.appendChild(el('h1', '', 'Thank you' + (d.name ? ', ' + d.name : '') + '. It is written.'));
+    c.appendChild(el('p', '', 'What you were seeking has already found its way to you. These sounds were tuned long before today, waiting for the moment you would say yes. Receive them, and let them carry you somewhere new.'));
+    var m = el('p', 'mail'); m.appendChild(document.createTextNode('📩 ' + (d.dl ? 'An email with your downloads is on its way to ' : 'Your confirmation email is on its way to ')));
+    m.appendChild(el('b', '', d.email || 'your inbox')); m.appendChild(document.createTextNode(d.dl ? '. Save them whenever you are ready.' : '.')); c.appendChild(m);
+    if (d.gift) c.appendChild(el('p', '', '🎁 Your gift is on its way to ' + d.gift + '.'));
+    if (d.portal) { c.appendChild(el('p', '', '🎧 You can also play every track completely online, any time, in your own portal: no downloads needed.'));
+      var a = el('a', 'go', 'Enter my portal now →'); a.href = d.portal; c.appendChild(a); c.appendChild(el('small', 'fine', 'This button signs you in right away (it works once). Next time, sign in with your email.')); }
+    var b = el('button', 'alt', 'See my order page'); b.type = 'button'; b.onclick = function () { ty.remove(); if (w) w.style.display = ''; load(); }; c.appendChild(b);
+    ty.appendChild(c); document.body.appendChild(ty); try { document.title = 'Thank you'; } catch (x) {}
+  }
+  function paidThanks(n) {
+    fetch(EXEC + '?' + q.toString() + '&sid=' + encodeURIComponent(SID) + '&api=paid').then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.paid && d.no) return showThanks(d);
+      if (d && !d.paid && !d.err && n < 3) return setTimeout(function () { paidThanks(n + 1); }, 2500);   /* Stripe can take a moment to say paid */
+      load(); }).catch(function () { if (n < 2) setTimeout(function () { paidThanks(n + 1); }, 3000); else load(); });
+  }
+  if (SID && q.get('portal') !== '1') paidThanks(0); else load();
 </script>
 </body>
 </html>
