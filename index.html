@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0820">
 <title>Brainwave Tracks</title>
 <!-- 🔖 the tab icon straight away: upload your logo to the repository as favicon.png (the order link's logo replaces it once the shop answers) -->
-<script>(function () { var f = ''; try { f = localStorage.getItem('sbFavIco') || localStorage.getItem('sbSiteIco') || ''; } catch (x) {} if (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f)) f = 'favicon.png'; document.write('<link rel="icon" type="image/png" href="' + f + '">'); })();</script>
+<script>(function () { var f = ''; try { f = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} if (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(f)) f = 'favicon.png'; document.write('<link rel="icon" type="image/png" href="' + f + '">'); })();</script>
 <link rel="apple-touch-icon" href="favicon.png">
 <style>
   /* ✏️ The loading screen's colours on someone's very first visit (after that it uses your order link's own theme) */
@@ -176,8 +176,8 @@
   /* 🔖 the browser tab's icon: your header logo (or the order link's logo), trimmed and fitted into a square. Put back after the shop
      page loads, since that replaces this page's head. */
   var ICON = '', ICON_SRC = '';
-  function putIcon() { var hd = document.head || document.getElementsByTagName('head')[0]; if (!hd) return;
-    var l = hd.querySelector('link[rel~="icon"]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; hd.appendChild(l); } l.type = 'image/png'; var fav = '', site = ''; try { fav = localStorage.getItem('sbFavIco') || ''; site = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} l.href = fav || ICON || site || 'favicon.png'; }
+  function putIcon(after) { var hd = document.head || document.getElementsByTagName('head')[0]; if (!hd) return;
+    var l = hd.querySelector('link[rel~="icon"]'); if (!l) { l = document.createElement('link'); l.rel = 'icon'; hd.appendChild(l); } l.type = 'image/png'; var fav = '', site = ''; try { fav = (after || window.__sbIn) ? localStorage.getItem('sbFavIco') || '' : ''; site = localStorage.getItem('sbSiteIco') || ''; } catch (x) {} l.href = fav || ICON || site || 'favicon.png'; }
   function setIcon(src) { if (!src || src === ICON_SRC) return; ICON_SRC = src; var im = new Image();
     im.onload = function () { try { var W = im.naturalWidth, H = im.naturalHeight, t = document.createElement('canvas'); t.width = W; t.height = H; var g = t.getContext('2d'); g.drawImage(im, 0, 0);
         var d = g.getImageData(0, 0, W, H).data, x0 = W, y0 = H, x1 = -1, y1 = -1;
@@ -278,7 +278,7 @@
         var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script>';
         var h = String(d.html);
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
-        document.open(); document.write(h); document.close(); putIcon();
+        window.__sbIn = 1; document.open(); document.write(h); document.close(); putIcon(1);
         if (d.title) document.title = d.title; });
       })
       .catch(function () { reason('Couldn’t reach the shop yet: trying again.'); again(); });
