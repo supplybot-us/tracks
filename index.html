@@ -171,7 +171,7 @@
   /* 🎧 a customer portal link: their own loader (their Supplybot and name, remembered from their last visit on this device) */
   var PTL = q.get('portal') === '1', PTL_CL = null;
   if (PTL) { document.documentElement.classList.add('ptl'); try { var bp = localStorage.getItem('sbCustBotPic') || '', pb = document.getElementById('ptb'), w = document.createElement('div');
-      if (/^\s*<svg/i.test(bp) && !/<script|\son[a-z]+\s*=/i.test(bp)) w.innerHTML = bp; else w.innerHTML = '<div class="em">🎧</div>'; pb.appendChild(w); try { var hs = localStorage.getItem('sbCustHouse') || ''; if (hs.trim().indexOf('<svg') === 0 && hs.indexOf('<scr' + 'ipt') < 0 && !/ on[a-z]+=/i.test(hs)) { var hw = document.createElement('div'); hw.className = 'ptlh'; hw.innerHTML = hs; pb.insertBefore(hw, pb.firstChild); } } catch (x) {}
+      if (/^\s*<svg/i.test(bp) && !/<script|\son[a-z]+\s*=/i.test(bp)) w.innerHTML = bp; else w.innerHTML = '<div class="em">🎧</div>'; pb.appendChild(w);
       var nm = String(localStorage.getItem('sbCustName') || '').replace(/[<>&"]/g, '').slice(0, 30); if (nm) document.getElementById('pthi').textContent = 'Welcome back, ' + nm + ' 👋';
       PTL_CL = JSON.parse(localStorage.getItem('sbCustLook') || 'null'); if (PTL_CL && PTL_CL[1]) { var rs = document.documentElement.style; [['bg', 1], ['text', 3], ['muted', 4], ['brand', 6], ['soft', 8], ['spark', 9]].forEach(function (p) { if (PTL_CL[p[1]]) rs.setProperty('--' + p[0], PTL_CL[p[1]]); }); var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = PTL_CL[1]; } else PTL_CL = null; } catch (x) { PTL_CL = null; } }
   /* 🎧 the portal's own loading screen, exactly as this device last saw it (the portal saves it each time): one loader from the first moment to the portal */
@@ -179,7 +179,7 @@
       var st = document.createElement('style'), sx = function (v) { return String(v || '').replace(/[<>{};]/g, ''); };
       st.textContent = SN.css.replace(/<\/style/gi, '') + '#wait{background-color:' + sx(SN.bgc) + '!important;background-image:' + sx(SN.bgi) + '!important;color:' + sx(SN.fg) + ';font-family:' + sx(SN.ff) + '}#wait .star,#wait .neb,#wait>div>*:not(#ptsnap){display:none!important}#ptsnap{position:fixed;top:0;left:0;right:0;padding:22px 16px 0;max-width:860px;margin:0 auto}';
       document.head.appendChild(st); var rv = document.documentElement.style; Object.keys(SN.vars || {}).forEach(function (k) { if (/^--[a-z]+$/.test(k)) rv.setProperty(k, sx(SN.vars[k])); });
-      var bx = document.createElement('div'); bx.id = 'ptsnap'; bx.innerHTML = SN.html; document.querySelector('#wait>div').appendChild(bx);
+      var bx = document.createElement('div'); bx.id = 'ptsnap'; bx.innerHTML = SN.html; [].forEach.call(bx.querySelectorAll('.pt-ldhouse'), function (x) { x.remove(); }); document.querySelector('#wait>div').appendChild(bx);
       var lm = document.getElementById('ptLm'), nm2 = String(localStorage.getItem('sbCustName') || '').replace(/[<>&"]/g, '').slice(0, 30); if (lm) lm.textContent = 'Tuning in to your tracks' + (nm2 ? ', ' + nm2 : '') + '…'; var hi2 = document.getElementById('ptHi'); if (hi2 && nm2) hi2.textContent = 'Welcome back, ' + nm2 + ' 👋';
       } } catch (x) {} }
 
