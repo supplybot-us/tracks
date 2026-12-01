@@ -294,7 +294,20 @@
   /* ⏳ no buttons: the page keeps waiting and tries again by itself until the shop answers (a little longer between tries each time) */
   var tries = 0;
   function again(ms) { tries++; setTimeout(load, ms || Math.min(20000, 3000 + tries * 2500)); }
-  function load() {
+  /* 📦 the customer portal, remembered on this device: when the phone has put the page to sleep (or a tab was closed), it opens again
+     straight away from the copy, and a fresh copy is fetched quietly for next time. Sign-in links are never kept (they work once). */
+  var PKEY = 'pg:' + EXEC + '|' + (q.get('shop') || ''), PKEEP = PTL && !q.get('login') && !q.get('pk');
+  function sbIdb(op, k, v, cb) { var fin = false, end = function (x) { if (!fin) { fin = true; cb && cb(x); } }; setTimeout(function () { end(null); }, 900);
+    try { var r = indexedDB.open('sbSite', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onerror = function () { end(null); };
+      r.onsuccess = function () { try { var tx = r.result.transaction('kv', op === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('kv');
+        if (op === 'get') { var g = st.get(k); g.onsuccess = function () { end(g.result || null); }; g.onerror = function () { end(null); }; } else { st.put(v, k); tx.oncomplete = function () { end(true); }; tx.onerror = function () { end(false); }; } } catch (x) { end(null); } }; } catch (x) { end(null); } }
+  function writePage(html, title) { var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script>';
+    var h = String(html); h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
+    window.__sbIn = 1; document.open(); document.write(h); document.close(); putIcon(1); if (title) document.title = title; }
+  function load() { if (load.tried || !PKEEP) return load0(); load.tried = 1;
+    sbIdb('get', PKEY, null, function (c) { if (!c || !c.html || Date.now() - (c.t || 0) > 7 * 864e5) return load0(); done = true; try { clearInterval(__sbLdT); } catch (x) {} writePage(c.html, c.title);
+      fetch(EXEC + '?' + q.toString() + '&api=page').then(function (r) { return r.json(); }).then(function (d) { if (d && d.html && !d.err) sbIdb('set', PKEY, { html: String(d.html), title: d.title || '', t: Date.now() }); }).catch(function () {}); }); }
+  function load0() {
     fetch(EXEC + '?' + q.toString() + '&api=page')
       .then(function (r) { if (!r.ok) reason('Google answered ' + r.status + '.'); return r.text(); })
       .then(function (t) {
@@ -303,6 +316,7 @@
           if (/unable to open the file|not found|404/i.test(t)) { reason('Google can’t find that deployment: check the EXEC address.'); return again(); }
           reason('Your shop deployment still has older code: showing Google’s page.'); return framed(); }   /* older code: its own page still works */
         if (!d || d.err || !d.html) { reason((d && d.err) || 'No page yet.'); return again(15000); }
+        if (PKEEP) sbIdb('set', PKEY, { html: String(d.html), title: d.title || '', t: Date.now() });
         done = true; __sbLdTo(88); __sbLdDone(function () {
         var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script>';
         var h = String(d.html);
