@@ -179,7 +179,7 @@
       var st = document.createElement('style'), sx = function (v) { return String(v || '').replace(/[<>{};]/g, ''); };
       st.textContent = SN.css.replace(/<\/style/gi, '') + '#wait{background-color:' + sx(SN.bgc) + '!important;background-image:' + sx(SN.bgi) + '!important;color:' + sx(SN.fg) + ';font-family:' + sx(SN.ff) + '}#wait .star,#wait .neb,#wait>div:not(#ptsnap){display:none!important}#wait>#ptsnap{position:absolute;top:0;left:0;right:0;z-index:2;box-sizing:border-box;width:100%;max-width:860px;margin:0 auto;padding:22px 16px 0;text-align:center}#ptsnap *{box-sizing:border-box}';
       document.head.appendChild(st); var rv = document.documentElement.style; Object.keys(SN.vars || {}).forEach(function (k) { if (/^--[a-z]+$/.test(k)) rv.setProperty(k, sx(SN.vars[k])); });
-      var bx = document.createElement('div'); bx.id = 'ptsnap'; bx.innerHTML = SN.html; [].forEach.call(bx.querySelectorAll('.pt-ldhouse'), function (x) { x.remove(); }); document.getElementById('wait').appendChild(bx);
+      var pb0 = document.getElementById('ptb'); if (pb0) pb0.textContent = ''; var bx = document.createElement('div'); bx.id = 'ptsnap'; bx.innerHTML = SN.html; [].forEach.call(bx.querySelectorAll('.pt-ldhouse'), function (x) { x.remove(); }); document.getElementById('wait').appendChild(bx);
       var lm = document.getElementById('ptLm'), nm2 = String(localStorage.getItem('sbCustName') || '').replace(/[<>&"]/g, '').slice(0, 30); if (lm) lm.textContent = 'Tuning in to your tracks' + (nm2 ? ', ' + nm2 : '') + '…'; var hi2 = document.getElementById('ptHi'); if (hi2 && nm2) hi2.textContent = 'Welcome back, ' + nm2 + ' 👋';
       } } catch (x) {} }
 
