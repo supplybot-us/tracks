@@ -174,6 +174,14 @@
       if (/^\s*<svg/i.test(bp) && !/<script|\son[a-z]+\s*=/i.test(bp)) w.innerHTML = bp; else w.innerHTML = '<div class="em">🎧</div>'; pb.appendChild(w); try { var hs = localStorage.getItem('sbCustHouse') || ''; if (hs.trim().indexOf('<svg') === 0 && hs.indexOf('<scr' + 'ipt') < 0 && !/ on[a-z]+=/i.test(hs)) { var hw = document.createElement('div'); hw.className = 'ptlh'; hw.innerHTML = hs; pb.insertBefore(hw, pb.firstChild); } } catch (x) {}
       var nm = String(localStorage.getItem('sbCustName') || '').replace(/[<>&"]/g, '').slice(0, 30); if (nm) document.getElementById('pthi').textContent = 'Welcome back, ' + nm + ' 👋';
       PTL_CL = JSON.parse(localStorage.getItem('sbCustLook') || 'null'); if (PTL_CL && PTL_CL[1]) { var rs = document.documentElement.style; [['bg', 1], ['text', 3], ['muted', 4], ['brand', 6], ['soft', 8], ['spark', 9]].forEach(function (p) { if (PTL_CL[p[1]]) rs.setProperty('--' + p[0], PTL_CL[p[1]]); }); var mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = PTL_CL[1]; } else PTL_CL = null; } catch (x) { PTL_CL = null; } }
+  /* 🎧 the portal's own loading screen, exactly as this device last saw it (the portal saves it each time): one loader from the first moment to the portal */
+  if (PTL) { try { var SN = JSON.parse(localStorage.getItem('sbPtLdSnap') || 'null'); if (SN && SN.v === 1 && /^<div class="pt-load"/.test(SN.html || '') && !/<script|\son[a-z]+\s*=/i.test(SN.html)) {
+      var st = document.createElement('style'), sx = function (v) { return String(v || '').replace(/[<>{};]/g, ''); };
+      st.textContent = SN.css.replace(/<\/style/gi, '') + '#wait{background-color:' + sx(SN.bgc) + '!important;background-image:' + sx(SN.bgi) + '!important;color:' + sx(SN.fg) + ';font-family:' + sx(SN.ff) + '}#wait .star,#wait .neb,#wait>div>*:not(#ptsnap){display:none!important}#ptsnap{position:fixed;top:0;left:0;right:0;padding:22px 16px 0;max-width:860px;margin:0 auto}';
+      document.head.appendChild(st); var rv = document.documentElement.style; Object.keys(SN.vars || {}).forEach(function (k) { if (/^--[a-z]+$/.test(k)) rv.setProperty(k, sx(SN.vars[k])); });
+      var bx = document.createElement('div'); bx.id = 'ptsnap'; bx.innerHTML = SN.html; document.querySelector('#wait>div').appendChild(bx);
+      var lm = document.getElementById('ptLm'), nm2 = String(localStorage.getItem('sbCustName') || '').replace(/[<>&"]/g, '').slice(0, 30); if (lm) lm.textContent = 'Tuning in to your tracks' + (nm2 ? ', ' + nm2 : '') + '…'; var hi2 = document.getElementById('ptHi'); if (hi2 && nm2) hi2.textContent = 'Welcome back, ' + nm2 + ' 👋';
+      } } catch (x) {} }
 
   /* ✨ the loading scene: stars, an equalizer that never moves in step, and a few things Supplybot is doing */
   (function () { var w = document.getElementById('wait'); for (var k = 0; k < 70; k++) { var st = document.createElement('span'); st.className = 'star';
@@ -262,10 +270,10 @@
      step (the shop's look arrives 45%, the page arrives 88%), and fills to 100% just before the shop appears */
   var __sbLd = { cur: 0, cap: 30, lit: -1 };
   function __sbLdTo(p) { if (p > __sbLd.cap) __sbLd.cap = p; }
-  var __sbLdT = setInterval(function () { var bars = document.querySelectorAll('#spin i'), pc = document.getElementById('pc'); if (!pc) { clearInterval(__sbLdT); return; }
+  var __sbLdT = setInterval(function () { var bars = document.querySelectorAll('#ptEq i'); if (!bars.length) bars = document.querySelectorAll('#spin i'); var pc = document.getElementById('ptPc') || document.getElementById('pc'); if (!pc) { clearInterval(__sbLdT); return; }
     if (__sbLd.cap < 100 && __sbLd.cap - __sbLd.cur < 1.5 && __sbLd.cap < 94) __sbLd.cap += __sbLd.cap < 70 ? 1.6 : .12; __sbLd.cur += (__sbLd.cap - __sbLd.cur) * (__sbLd.cap >= 100 ? .3 : __sbLd.cur < 70 ? .2 : .06) + (__sbLd.cap >= 100 ? .8 : 0); if (__sbLd.cur > __sbLd.cap) __sbLd.cur = __sbLd.cap;
     var n = Math.round(__sbLd.cur / 100 * bars.length); if (n !== __sbLd.lit) { for (var k = 0; k < bars.length; k++) bars[k].className = k < n ? 'on' : ''; __sbLd.lit = n; } pc.textContent = Math.floor(__sbLd.cur) + '%'; }, 50);
-  function __sbLdDone(go) { __sbLd.cap = __sbLd.cur = 100; var pc = document.getElementById('pc'), bars = document.querySelectorAll('#spin i'); for (var k = 0; k < bars.length; k++) bars[k].className = 'on'; if (pc) pc.textContent = '100%'; clearInterval(__sbLdT); setTimeout(go, 30); }   /* ⚡ the page is here: straight to 100% and show it */
+  function __sbLdDone(go) { if (q.get('portal') === '1') { clearInterval(__sbLdT); setTimeout(go, 0); return; } __sbLd.cap = __sbLd.cur = 100; var pc = document.getElementById('pc'), bars = document.querySelectorAll('#spin i'); for (var k = 0; k < bars.length; k++) bars[k].className = 'on'; if (pc) pc.textContent = '100%'; clearInterval(__sbLdT); setTimeout(go, 30); }   /* ⚡ the page is here: straight to 100% and show it */
   var done = false, why = '';
   /* 🔎 why the shop hasn't loaded yet (for you, in the browser's console; visitors just see the loading screen) */
   function reason(t) { why = t; try { console.warn('Shop page: ' + t); } catch (x) {} if (tries >= 4) { var w = document.getElementById('why'); if (w) w.textContent = '🔎 ' + t; } }
