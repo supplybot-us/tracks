@@ -263,9 +263,9 @@
   var __sbLd = { cur: 0, cap: 30, lit: -1 };
   function __sbLdTo(p) { if (p > __sbLd.cap) __sbLd.cap = p; }
   var __sbLdT = setInterval(function () { var bars = document.querySelectorAll('#spin i'), pc = document.getElementById('pc'); if (!pc) { clearInterval(__sbLdT); return; }
-    if (__sbLd.cap < 100 && __sbLd.cap - __sbLd.cur < 1.5 && __sbLd.cap < 94) __sbLd.cap += .12; __sbLd.cur += (__sbLd.cap - __sbLd.cur) * (__sbLd.cap >= 100 ? .3 : .06) + (__sbLd.cap >= 100 ? .8 : 0); if (__sbLd.cur > __sbLd.cap) __sbLd.cur = __sbLd.cap;
+    if (__sbLd.cap < 100 && __sbLd.cap - __sbLd.cur < 1.5 && __sbLd.cap < 94) __sbLd.cap += __sbLd.cap < 70 ? 1.6 : .12; __sbLd.cur += (__sbLd.cap - __sbLd.cur) * (__sbLd.cap >= 100 ? .3 : __sbLd.cur < 70 ? .2 : .06) + (__sbLd.cap >= 100 ? .8 : 0); if (__sbLd.cur > __sbLd.cap) __sbLd.cur = __sbLd.cap;
     var n = Math.round(__sbLd.cur / 100 * bars.length); if (n !== __sbLd.lit) { for (var k = 0; k < bars.length; k++) bars[k].className = k < n ? 'on' : ''; __sbLd.lit = n; } pc.textContent = Math.floor(__sbLd.cur) + '%'; }, 50);
-  function __sbLdDone(go) { __sbLdTo(100); var t0 = Date.now(), w = setInterval(function () { if (__sbLd.cur >= 99.5 || Date.now() - t0 > 1400) { clearInterval(w); var pc = document.getElementById('pc'); if (pc) pc.textContent = '100%'; setTimeout(go, 200); } }, 40); }
+  function __sbLdDone(go) { __sbLd.cap = __sbLd.cur = 100; var pc = document.getElementById('pc'), bars = document.querySelectorAll('#spin i'); for (var k = 0; k < bars.length; k++) bars[k].className = 'on'; if (pc) pc.textContent = '100%'; clearInterval(__sbLdT); setTimeout(go, 30); }   /* ⚡ the page is here: straight to 100% and show it */
   var done = false, why = '';
   /* 🔎 why the shop hasn't loaded yet (for you, in the browser's console; visitors just see the loading screen) */
   function reason(t) { why = t; try { console.warn('Shop page: ' + t); } catch (x) {} if (tries >= 4) { var w = document.getElementById('why'); if (w) w.textContent = '🔎 ' + t; } }
@@ -308,24 +308,30 @@
   function showThanks(d) {
     try { clearInterval(__sbLdT); } catch (x) {} var w = document.getElementById('wait'); if (w) w.style.display = 'none';
     var ty = el('div'), c = el('div', 'card'); ty.id = 'ty'; ty.setAttribute('role', 'dialog'); ty.setAttribute('aria-label', 'Thank you');
-    c.appendChild(el('div', 'glow', '✨')); c.appendChild(el('p', 'kick', 'Payment received · order ' + (d.no || '')));
+    c.appendChild(el('div', 'glow', '✨')); c.appendChild(el('p', 'kick', 'Payment received' + (d.no ? ' · order ' + d.no : '')));
     c.appendChild(el('h1', '', 'Thank you' + (d.name ? ', ' + d.name : '') + '. It is written.'));
     c.appendChild(el('p', '', 'What you were seeking has already found its way to you. These sounds were tuned long before today, waiting for the moment you would say yes. Receive them, and let them carry you somewhere new.'));
-    var m = el('p', 'mail'); m.appendChild(document.createTextNode('📩 ' + (d.dl ? 'An email with your downloads is on its way to ' : 'Your confirmation email is on its way to ')));
-    m.appendChild(el('b', '', d.email || 'your inbox')); m.appendChild(document.createTextNode(d.dl ? '. Save them whenever you are ready.' : '.')); c.appendChild(m);
+    var m = el('p', 'mail'); if (d.no) { m.appendChild(document.createTextNode('📩 ' + (d.dl ? 'An email with your downloads is on its way to ' : 'Your confirmation email is on its way to ')));
+    m.appendChild(el('b', '', d.email || 'your inbox')); m.appendChild(document.createTextNode(d.dl ? '. Save them whenever you are ready.' : '.')); } else m.textContent = '📩 An email with your downloads is on its way to you: it can take a few minutes to arrive (check your spam folder too).'; c.appendChild(m);
     if (d.gift) c.appendChild(el('p', '', '🎁 Your gift is on its way to ' + d.gift + '.'));
     if (d.portal) { c.appendChild(el('p', '', '🎧 You can also play every track completely online, any time, in your own portal: no downloads needed.'));
       var a = el('a', 'go', 'Enter my portal now →'); a.href = d.portal; c.appendChild(a); c.appendChild(el('small', 'fine', 'This button signs you in right away (it works once). Next time, sign in with your email.')); }
+    else if (!d.no && !d.gift) { c.appendChild(el('p', '', '🎧 You can also play every track completely online, any time, in your own portal: no downloads needed.'));
+      var a2 = el('a', 'go', 'Open my portal →'); a2.href = location.pathname + '?portal=1&shop=' + encodeURIComponent(q.get('shop') || SHOP); c.appendChild(a2); c.appendChild(el('small', 'fine', 'Sign in with the email you ordered with: we will send you a link.')); }
     var b = el('button', 'alt', 'See my order page'); b.type = 'button'; b.onclick = function () { ty.remove(); if (w) w.style.display = ''; load(); }; c.appendChild(b);
     ty.appendChild(c); document.body.appendChild(ty); try { document.title = 'Thank you'; } catch (x) {}
   }
+  /* Stripe only sends people back here after they paid, so they always get the thank-you: with their details and a one-tap portal link when the shop answers,
+     or a plain one (their email still comes: the shop's 10-minute check marks the order paid) if it's slow */
+  var tyDone = false, tyT = setTimeout(function () { tyEnd({}); }, 15000);
+  function tyEnd(d) { if (tyDone) return; tyDone = true; clearTimeout(tyT); showThanks(d || {}); }
   function paidThanks(n) {
     fetch(EXEC + '?' + q.toString() + '&sid=' + encodeURIComponent(SID) + '&api=paid').then(function (r) { return r.json(); }).then(function (d) {
-      if (d && d.paid && d.no) return showThanks(d);
+      if (tyDone) return; if (d && d.paid && d.no) return tyEnd(d);
       if (d && !d.paid && !d.err && n < 3) return setTimeout(function () { paidThanks(n + 1); }, 2500);   /* Stripe can take a moment to say paid */
-      load(); }).catch(function () { if (n < 2) setTimeout(function () { paidThanks(n + 1); }, 3000); else load(); });
+      tyEnd({}); }).catch(function () { if (tyDone) return; if (n < 2) setTimeout(function () { paidThanks(n + 1); }, 3000); else tyEnd({}); });
   }
-  if (SID && q.get('portal') !== '1') paidThanks(0); else load();
+  if (SID && q.get('portal') !== '1') paidThanks(0); else { clearTimeout(tyT); load(); }
 </script>
 </body>
 </html>
