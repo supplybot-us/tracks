@@ -99,6 +99,30 @@
   html.ptl #wait { background: var(--bg); }
   @keyframes ptJoy { 0%, 100% { transform: translateY(0) rotate(0) scale(1); } 15% { transform: translateY(2px) scale(1.06, .93); } 35% { transform: translateY(-22px) rotate(-7deg) scale(.97, 1.04); } 50% { transform: translateY(0) rotate(0) scale(1.05, .95); } 70% { transform: translateY(-16px) rotate(7deg) scale(.98, 1.03); } 85% { transform: translateY(0) rotate(0) scale(1.03, .97); } }
   @media (prefers-reduced-motion: reduce) { html.ptl #ptb > div { animation: none; } }
+  /* 🔮 after "Seal my order": its own loading screens (paying by card, coming back from paying, opening an order): a wax seal under the stars,
+     a gold ring that fills with the percentage, and the step it's on. Each step starts at a real moment, so the number means something. */
+  #seal { display: none; }
+  html.sealm #seal { display: block; }
+  html.sealm #wait .stage, html.sealm #title, html.sealm #sub, html.sealm #breath, html.sealm #msg, html.sealm #wait .eq, html.sealm #wait .pc, html.sealm .neb, html.sealm #co { display: none !important; }
+  html.sealm #wait { background: radial-gradient(ellipse at 50% 40%, #2a1d5c 0%, #120c33 45%, #05030f 100%) !important; color: #f5ecd2; }
+  #seal .ring { position: relative; width: 184px; height: 184px; margin: 0 auto 18px; }
+  #seal .ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  #seal .tr { fill: none; stroke: rgba(245, 236, 210, .12); stroke-width: 5; }
+  #seal .pg { fill: none; stroke: #facc15; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(250, 204, 21, .75)); }
+  #seal .cn { position: absolute; inset: 16px; border-radius: 50%; border: 1px dashed rgba(245, 236, 210, .25); animation: spinr 16s linear infinite; }
+  #seal .cn i { position: absolute; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 10px #fde68a; }
+  #seal .wax { position: absolute; inset: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 50px; color: #fcd34d; text-shadow: 0 0 12px rgba(252, 211, 77, .6), 0 2px 0 rgba(0, 0, 0, .35);
+    background: radial-gradient(circle at 35% 30%, #d9475a, #8e1b2c 60%, #5c0f1b); box-shadow: inset 0 -6px 14px rgba(0, 0, 0, .45), inset 0 4px 10px rgba(255, 255, 255, .18), 0 10px 30px rgba(0, 0, 0, .5); animation: sealF 3s ease-in-out infinite; }
+  @keyframes sealF { 50% { transform: translateY(-4px); } }
+  #seal .bu { position: absolute; inset: 40px; border-radius: 50%; border: 3px solid #fde68a; opacity: 0; }
+  #seal.press .wax { animation: sealP .7s cubic-bezier(.3, 1.6, .5, 1) forwards; } @keyframes sealP { 0% { transform: scale(1.28); } 45% { transform: scale(.86); } 100% { transform: scale(1); } }
+  #seal.press .bu { animation: sealB .9s ease-out forwards; } @keyframes sealB { 0% { opacity: .9; transform: scale(.9); } 100% { opacity: 0; transform: scale(2.1); } }
+  #sealPc { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fde68a; line-height: 1; text-shadow: 0 0 18px rgba(250, 204, 21, .45); }
+  #sealNow { margin: 10px 0 14px; font-size: 17px; font-weight: 700; min-height: 1.4em; }
+  #sealOl { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 6px; text-align: left; width: max-content; max-width: 100%; font-size: 14.5px; }
+  #sealOl li { opacity: .4; display: flex; gap: 10px; align-items: center; transition: opacity .3s; } #sealOl li b { width: 20px; text-align: center; color: #fde68a; }
+  #sealOl li.now { opacity: 1; } #sealOl li.done { opacity: .8; } #sealOl li.done b { color: #86efac; }
+  #sealFt { display: block; margin-top: 16px; font-size: 13px; opacity: .6; } #sealFt:empty { display: none; }
   #shop { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: var(--bg); }
   @media (prefers-reduced-motion: reduce) { #wait *, #wait *::before { animation: none !important; } .wave { opacity: .3; } }
 </style>
@@ -142,6 +166,9 @@
       </div>
       <img class="bot" id="bot" alt="" hidden>
     </div>
+    <div id="seal"><div class="ring"><svg viewBox="0 0 184 184" aria-hidden="true"><circle class="tr" cx="92" cy="92" r="86"/><circle class="pg" id="sealPg" cx="92" cy="92" r="86" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+      <span class="cn"><i style="left:96%;top:69%"></i><i style="left:35%;top:97%"></i><i style="left:2%;top:46%"></i><i style="left:39%;top:2%"></i><i style="left:93%;top:22%"></i></span><span class="bu"></span><div class="wax">✦</div></div>
+      <div id="sealPc">0%</div><div id="sealNow" aria-live="polite"></div><ol id="sealOl"></ol><small id="sealFt"></small></div>
     <div id="ptb"></div><div id="pthi"></div><div class="eq" id="spin"></div>
     <div class="pc" id="pc">0%</div><div id="ptm">Tuning in to your tracks…</div>
     <div id="title"></div>
@@ -163,8 +190,28 @@
 
   /* ?shop=…&o=… on this page picks the order link (and one order); otherwise SHOP is shown */
   var q = new URLSearchParams(location.search); if (!q.get('shop')) q.set('shop', SHOP); q.delete('via'); q.delete('api');
+
+  /* 🔮 which sealed-order screen this is (none for the shop itself or a customer portal): paying by card, coming back from paying, or opening one order.
+     Each step starts at a real moment: the percentage waits just under the next step until that moment comes, then the ring fills to 100% */
+  var SEALM = q.get('portal') === '1' ? '' : q.get('pay') === 'card' ? 'pay' : /^cs_/.test(q.get('sid') || '') ? 'paid' : q.get('o') ? 'order' : '';
+  var SEAL_STEPS = { pay: [[0, 'Your order is sealed'], [20, 'Opening the secure gate'], [80, 'Your checkout is ready'], [100, 'Taking you to secure checkout ✨']],
+    paid: [[0, 'Back from the secure gate'], [25, 'Asking Stripe to confirm your payment'], [80, 'Writing it in the stars'], [100, 'It is written ✨']],
+    order: [[0, 'Finding your sealed order'], [45, 'Breaking the seal'], [88, 'Unrolling your order'], [100, 'Here it is ✨']] }[SEALM] || null;
+  if (SEALM) { document.documentElement.classList.add('sealm'); var sOl = document.getElementById('sealOl'); SEAL_STEPS.slice(0, -1).forEach(function (s) { var li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span'); b.textContent = '·'; sp.textContent = s[1]; li.appendChild(b); li.appendChild(sp); sOl.appendChild(li); });
+    document.getElementById('sealFt').textContent = SEALM === 'pay' ? '🔒 Payments are handled securely by Stripe' : SEALM === 'paid' ? 'Keep this page open a moment' : ''; }
+  function sealPaint() { if (!SEALM || !window.__sbLd) return; var p = Math.min(100, __sbLd.cur), k = 0; for (var i = 0; i < SEAL_STEPS.length; i++) if (p >= SEAL_STEPS[i][0]) k = i;
+    document.getElementById('sealPc').textContent = Math.floor(p) + '%'; document.getElementById('sealPg').setAttribute('stroke-dashoffset', (540.35 * (1 - p / 100)).toFixed(1));
+    if (k !== sealPaint.k) { sealPaint.k = k; document.getElementById('sealNow').textContent = SEAL_STEPS[k][1] + (k < SEAL_STEPS.length - 1 ? '…' : '');
+      [].forEach.call(document.querySelectorAll('#sealOl li'), function (li, i) { li.className = i < k ? 'done' : i === k ? 'now' : ''; li.firstChild.textContent = i < k ? '✓' : i === k ? '✦' : '·'; }); } }
+  /* the highest the percentage climbs by itself: just under the next real step */
+  function __sbCeil() { if (!SEALM) return 94; var r = (window.__sbLd && __sbLd.real) || 0; for (var i = 0; i < SEAL_STEPS.length; i++) if (SEAL_STEPS[i][0] > r) return Math.min(94, SEAL_STEPS[i][0] - 1.5); return 94; }
+  /* the last step: the ring fills to 100%, the seal presses down, then on to what comes next */
+  function sealFinish(go) { __sbLdTo(100); var t0 = Date.now(), w = setInterval(function () { if (__sbLd.cur < 99.5 && Date.now() - t0 < 1600) return; clearInterval(w); __sbLd.cur = 100; sealPaint(); clearInterval(__sbLdT);
+      document.getElementById('seal').classList.add('press'); setTimeout(go, 800); }, 40); }
+  /* paying by card: if the checkout can't be opened (or the order is already paid), their order page instead */
+  function sealOff() { if (SEALM !== 'pay') return; SEALM = ''; document.documentElement.classList.remove('sealm'); load(); }
   /* 💳 ?pay=card (the Card button and the payment emails): straight to Stripe's secure checkout; their order page shows meanwhile */
-  if (q.get('pay') === 'card' && (q.get('ps') || q.get('shop'))) { var ptok = q.get('ps') || q.get('shop'); fetch(EXEC + '?' + q.toString() + '&api=pay').then(function (r) { return r.json(); }).then(function (d) { if (d && d.url) location.replace(d.url); }).catch(function () {}); q.delete('pay'); q.delete('ps'); q.set('shop', ptok); try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
+  if (q.get('pay') === 'card' && (q.get('ps') || q.get('shop'))) { var ptok = q.get('ps') || q.get('shop'); setTimeout(sealOff, 25000); fetch(EXEC + '?' + q.toString() + '&api=pay').then(function (r) { return r.json(); }).then(function (d) { if (d && d.url) { __sbLdTo(80); sealFinish(function () { location.replace(d.url); }); } else sealOff(); }).catch(sealOff); q.delete('pay'); q.delete('ps'); q.set('shop', ptok); try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
   /* 💳 back from Stripe (?sid=…): a thank-you card with a way straight into their portal (instead of waiting on the whole shop page) */
   var SID = /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(q.get('sid') || '') ? q.get('sid') : ''; q.delete('sid'); if (SID) { try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
   var google_url = EXEC + '?' + q.toString();
@@ -269,11 +316,12 @@
   /* 📊 how far along: creeps on its own while Google wakes the shop (never stalls, never passes 94% on its own), jumps at each real
      step (the shop's look arrives 45%, the page arrives 88%), and fills to 100% just before the shop appears */
   var __sbLd = { cur: 0, cap: 30, lit: -1 };
-  function __sbLdTo(p) { if (p > __sbLd.cap) __sbLd.cap = p; }
+  function __sbLdTo(p) { if (p > __sbLd.cap) __sbLd.cap = p; if (p > (__sbLd.real || 0)) __sbLd.real = p; }
+  if (SEALM === 'pay') __sbLdTo(20); else if (SEALM === 'paid') __sbLdTo(25);
   var __sbLdT = setInterval(function () { var bars = document.querySelectorAll('#ptEq i'); if (!bars.length) bars = document.querySelectorAll('#spin i'); var pc = document.getElementById('ptPc') || document.getElementById('pc'); if (!pc) { clearInterval(__sbLdT); return; }
-    if (__sbLd.cap < 100 && __sbLd.cap - __sbLd.cur < 1.5 && __sbLd.cap < 94) __sbLd.cap += __sbLd.cap < 70 ? 1.6 : .12; __sbLd.cur += (__sbLd.cap - __sbLd.cur) * (__sbLd.cap >= 100 ? .3 : __sbLd.cur < 70 ? .2 : .06) + (__sbLd.cap >= 100 ? .8 : 0); if (__sbLd.cur > __sbLd.cap) __sbLd.cur = __sbLd.cap;
-    var n = Math.round(__sbLd.cur / 100 * bars.length); if (n !== __sbLd.lit) { for (var k = 0; k < bars.length; k++) bars[k].className = k < n ? 'on' : ''; __sbLd.lit = n; } pc.textContent = Math.floor(__sbLd.cur) + '%'; }, 50);
-  function __sbLdDone(go) { if (q.get('portal') === '1') { clearInterval(__sbLdT); setTimeout(go, 0); return; } __sbLd.cap = __sbLd.cur = 100; var pc = document.getElementById('pc'), bars = document.querySelectorAll('#spin i'); for (var k = 0; k < bars.length; k++) bars[k].className = 'on'; if (pc) pc.textContent = '100%'; clearInterval(__sbLdT); setTimeout(go, 30); }   /* ⚡ the page is here: straight to 100% and show it */
+    if (__sbLd.cap < 100 && __sbLd.cap - __sbLd.cur < 1.5 && __sbLd.cap < __sbCeil()) __sbLd.cap += SEALM ? (__sbLd.cap < 70 ? .45 : .12) : __sbLd.cap < 70 ? 1.6 : .12; __sbLd.cur += (__sbLd.cap - __sbLd.cur) * (__sbLd.cap >= 100 ? .3 : __sbLd.cur < 70 ? .2 : .06) + (__sbLd.cap >= 100 ? .8 : 0); if (__sbLd.cur > __sbLd.cap) __sbLd.cur = __sbLd.cap;
+    var n = Math.round(__sbLd.cur / 100 * bars.length); if (n !== __sbLd.lit) { for (var k = 0; k < bars.length; k++) bars[k].className = k < n ? 'on' : ''; __sbLd.lit = n; } pc.textContent = Math.floor(__sbLd.cur) + '%'; sealPaint(); }, 50);
+  function __sbLdDone(go) { if (q.get('portal') === '1') { clearInterval(__sbLdT); setTimeout(go, 0); return; } if (SEALM) return sealFinish(go); __sbLd.cap = __sbLd.cur = 100; var pc = document.getElementById('pc'), bars = document.querySelectorAll('#spin i'); for (var k = 0; k < bars.length; k++) bars[k].className = 'on'; if (pc) pc.textContent = '100%'; clearInterval(__sbLdT); setTimeout(go, 30); }   /* ⚡ the page is here: straight to 100% and show it */
   var done = false, why = '';
   /* 🔎 why the shop hasn't loaded yet (for you, in the browser's console; visitors just see the loading screen) */
   function reason(t) { why = t; try { console.warn('Shop page: ' + t); } catch (x) {} if (tries >= 4) { var w = document.getElementById('why'); if (w) w.textContent = '🔎 ' + t; } }
@@ -346,14 +394,14 @@
   /* Stripe only sends people back here after they paid, so they always get the thank-you: with their details and a one-tap portal link when the shop answers,
      or a plain one (their email still comes: the shop's 10-minute check marks the order paid) if it's slow */
   var tyDone = false, tyT = setTimeout(function () { tyEnd({}); }, 15000);
-  function tyEnd(d) { if (tyDone) return; tyDone = true; clearTimeout(tyT); showThanks(d || {}); }
+  function tyEnd(d) { if (tyDone) return; tyDone = true; clearTimeout(tyT); if (SEALM === 'paid') { __sbLdTo(80); sealFinish(function () { showThanks(d || {}); }); } else showThanks(d || {}); }
   function paidThanks(n) {
     fetch(EXEC + '?' + q.toString() + '&sid=' + encodeURIComponent(SID) + '&api=paid').then(function (r) { return r.json(); }).then(function (d) {
       if (tyDone) return; if (d && d.paid && d.no) return tyEnd(d);
       if (d && !d.paid && !d.err && n < 3) return setTimeout(function () { paidThanks(n + 1); }, 2500);   /* Stripe can take a moment to say paid */
       tyEnd({}); }).catch(function () { if (tyDone) return; if (n < 2) setTimeout(function () { paidThanks(n + 1); }, 3000); else tyEnd({}); });
   }
-  if (SID && q.get('portal') !== '1') paidThanks(0); else { clearTimeout(tyT); load(); }
+  if (SID && q.get('portal') !== '1') paidThanks(0); else { clearTimeout(tyT); if (SEALM !== 'pay') load(); }
 </script>
 </body>
 </html>
