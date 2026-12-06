@@ -226,10 +226,10 @@
   var google_url = EXEC + '?' + q.toString();
   /* 🕘 a booking link has its own loading screen: the times of the day light up, and the words are about finding and holding a time */
   var BOOKM = q.get('book') === '1' && !SEALM ? (q.get('appt') ? 'appt' : 'book') : '';
-  if (BOOKM) { document.documentElement.classList.add('bookm'); try { document.title = BOOKM === 'appt' ? 'Your time' : 'Choose a time'; } catch (x) {}
-    document.getElementById('title').textContent = BOOKM === 'appt' ? 'Your time is saved' : 'Making time for you';
-    document.getElementById('sub').textContent = BOOKM === 'appt' ? 'Bringing up the details' : 'Opening the days ahead';
-    document.getElementById('msg').textContent = BOOKM === 'appt' ? 'Finding the time you chose…' : 'Opening the days ahead…'; }
+  if (BOOKM) { document.documentElement.classList.add('bookm'); try { document.title = BOOKM === 'appt' ? 'Your hour' : 'Choose your hour'; } catch (x) {}
+    document.getElementById('title').textContent = BOOKM === 'appt' ? 'Your hour is written' : 'Your hour is coming';
+    document.getElementById('sub').textContent = BOOKM === 'appt' ? 'What was set in motion is unfolding' : 'The days ahead are unfolding';
+    document.getElementById('msg').textContent = BOOKM === 'appt' ? 'Recalling the hour you were called to…' : 'Reading the days that are yet to come…'; }
   /* 🎧 a customer portal link: their own loader (their Supplybot and name, remembered from their last visit on this device) */
   var PTL = q.get('portal') === '1', PTL_CL = null;
   if (PTL) { document.documentElement.classList.add('ptl'); try { var bp = localStorage.getItem('sbCustBotPic') || '', pb = document.getElementById('ptb'), w = document.createElement('div');
@@ -252,16 +252,16 @@
     if (BOOKM) { var eqb = document.getElementById('spin'); eqb.className = 'eq bk'; ['9:00', '10:00', '11:00', '12:00', '1:00', '2:00', '3:00', '4:00'].forEach(function (h) { var b = document.createElement('i'); b.textContent = h; eqb.appendChild(b); }); }
     else (function () { var eq = document.getElementById('spin'), N = 36; for (var k = 0; k < N; k++) { var b = document.createElement('i'), x = k / (N - 1), h = .26 + .66 * Math.pow(Math.sin(Math.PI * (.12 + x * .82)), 1.2) * (.72 + .28 * Math.sin(k * 1.7));
       b.style.height = Math.round(h * 100) + '%'; b.style.animationDelay = (-Math.random()).toFixed(2) + 's'; b.style.animationDuration = (.45 + Math.random() * .7).toFixed(2) + 's'; eq.appendChild(b); } })();
-    var M = BOOKM === 'appt' ? ['Finding the time you chose…', 'Gathering the details…', 'Checking where to go…', 'Almost there…'] : BOOKM ? ['Opening the days ahead…', 'Checking which hours are still free…', 'Clearing a space on the schedule…', 'Gathering what each session includes…', 'Lining up the week for you…', 'Almost ready for you to pick a time…'] : ['Get comfortable: your session is about to begin…', 'Headphones on 🎧 for the full experience', 'Let your shoulders drop…', 'Soften your gaze. Unclench your jaw…', 'Tuning every track to 432 Hz…', 'Your mind is slowing down to the rhythm…', 'Deep relaxation and focus, coming right up…'], n = 0, el = document.getElementById('msg');
+    var M = BOOKM === 'appt' ? ['Recalling the hour you were called to…', 'Unsealing what was set aside for you…', 'Lighting the path to where you will meet…', 'It is almost revealed…'] : BOOKM ? ['Reading the days that are yet to come…', 'To everything there is a season…', 'What is meant for you will find its hour…', 'The sky is setting a moment apart for you…', 'Your path and this hour are drawing near…', 'Soon the hour that calls you will be revealed…'] : ['Get comfortable: your session is about to begin…', 'Headphones on 🎧 for the full experience', 'Let your shoulders drop…', 'Soften your gaze. Unclench your jaw…', 'Tuning every track to 432 Hz…', 'Your mind is slowing down to the rhythm…', 'Deep relaxation and focus, coming right up…'], n = 0, el = document.getElementById('msg');
     /* ⏳ after 25 s: gentler words, because Google can take a while to wake the shop up */
-    setTimeout(function () { if (BOOKM) { M = ['Still gathering the open hours…', 'Google can take a moment to wake up…', 'Your time is worth the wait…', 'Nearly ready…']; n = -1; return; } M = ['Stay with your breath: almost there…', 'Big libraries take a moment to open…', 'Let each breath out be a little longer…', 'Thank you for slowing down with us…', 'Nearly ready…']; n = -1; }, 25000);
+    setTimeout(function () { if (BOOKM) { M = ['The heavens move slowly, but surely…', 'What is written cannot be rushed…', 'Every blessing arrives in its own time…', 'Your moment is nearly revealed…']; n = -1; return; } M = ['Stay with your breath: almost there…', 'Big libraries take a moment to open…', 'Let each breath out be a little longer…', 'Thank you for slowing down with us…', 'Nearly ready…']; n = -1; }, 25000);
     window.__msgT = setInterval(function () { if (!el || el.style.display === 'none') return; el.classList.add('fade'); setTimeout(function () { n = (n + 1) % M.length; el.textContent = M[n]; el.classList.remove('fade'); }, 350); }, 2200); })();
 
   /* 🧘 breathe with it: in for 4 s while the logo grows, out for 6 s while it settles */
   (function () { var st = document.querySelector('#wait .stage'), b = document.getElementById('breath'); if (!st || !b) return; st.classList.add('breathe');
-    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = BOOKM ? 'Finding open hours…' : 'Breathe slowly…'; return; } } catch (x) {}
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = BOOKM ? 'The stars are aligning…' : 'Breathe slowly…'; return; } } catch (x) {}
     function say(t) { b.classList.add('dim'); setTimeout(function () { b.textContent = t; b.classList.remove('dim'); }, 450); }
-    var B1 = BOOKM === 'appt' ? 'Your place is held…' : BOOKM ? 'Finding open hours…' : 'Breathe in…', B2 = BOOKM === 'appt' ? 'Right this way…' : BOOKM ? 'Holding a place for you…' : 'Breathe out…';
+    var B1 = BOOKM === 'appt' ? 'Your place is kept…' : BOOKM ? 'The stars are aligning…' : 'Breathe in…', B2 = BOOKM === 'appt' ? 'The way is opening…' : BOOKM ? 'An hour is being kept for you…' : 'Breathe out…';
     function cycle() { if (window.__sbDone) return; say(B1); setTimeout(function () { if (!window.__sbDone) say(B2); }, 4000); }
     b.textContent = B1; setTimeout(function () { say(B2); }, 4000); setInterval(cycle, 10000); })();
   /* 🏷 The loading screen wears the order link's theme: remembered from the last visit (instant), and asked for straight away */
