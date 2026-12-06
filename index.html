@@ -66,6 +66,15 @@
   .eq { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 46px; width: min(380px, 82vw); margin: 4px auto 6px; }
   .eq i { flex: 1; max-width: 7px; height: 50%; border-radius: 3px 3px 1px 1px; background: color-mix(in srgb, var(--text) 16%, transparent); transform-origin: bottom; animation: eq 1s ease-in-out infinite alternate; transition: background .35s; }
   .eq i.on { background: linear-gradient(to top, var(--brand), var(--spark)); }
+  /* 🕘 a booking link: times of the day light up one by one, and the last one is picked */
+  .eq.bk { align-items: center; height: auto; gap: 6px; width: min(440px, 90vw); flex-wrap: nowrap; }
+  .eq.bk i { flex: 1; max-width: none; height: 34px; display: grid; place-items: center; border-radius: 10px; font-style: normal; font-size: 11.5px; font-weight: 700; letter-spacing: .01em; animation: none; color: var(--muted);
+    background: color-mix(in srgb, var(--text) 7%, transparent); border: 1.5px solid color-mix(in srgb, var(--text) 14%, transparent); transition: background .4s, color .4s, border-color .4s, transform .4s; }
+  .eq.bk i.on { background: color-mix(in srgb, var(--brand) 16%, transparent); border-color: color-mix(in srgb, var(--brand) 55%, transparent); color: var(--text); transform: translateY(-2px); }
+  .eq.bk i.on:last-child { background: linear-gradient(135deg, var(--brand), var(--spark)); color: #fff; border-color: transparent; animation: bkPick 1.2s ease-in-out infinite; }
+  @keyframes bkPick { 50% { transform: translateY(-2px) scale(1.08); box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 45%, transparent); } }
+  @media (max-width: 420px) { .eq.bk { gap: 4px; } .eq.bk i { font-size: 10px; height: 30px; border-radius: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .eq.bk i.on:last-child { animation: none; } }
   @keyframes eq { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
   .pc { font-weight: 800; font-size: 26px; line-height: 1.2; margin: 0 0 12px; font-variant-numeric: tabular-nums; color: var(--text); }
   #title { font-weight: 800; font-size: 22px; margin-bottom: 4px; letter-spacing: .01em; }
@@ -215,6 +224,12 @@
   /* 💳 back from Stripe (?sid=…): a thank-you card with a way straight into their portal (instead of waiting on the whole shop page) */
   var SID = /^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(q.get('sid') || '') ? q.get('sid') : ''; q.delete('sid'); if (SID) { try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (x) {} }
   var google_url = EXEC + '?' + q.toString();
+  /* 🕘 a booking link has its own loading screen: the times of the day light up, and the words are about finding and holding a time */
+  var BOOKM = q.get('book') === '1' && !SEALM ? (q.get('appt') ? 'appt' : 'book') : '';
+  if (BOOKM) { document.documentElement.classList.add('bookm'); try { document.title = BOOKM === 'appt' ? 'Your time' : 'Choose a time'; } catch (x) {}
+    document.getElementById('title').textContent = BOOKM === 'appt' ? 'Your time is saved' : 'Making time for you';
+    document.getElementById('sub').textContent = BOOKM === 'appt' ? 'Bringing up the details' : 'Opening the days ahead';
+    document.getElementById('msg').textContent = BOOKM === 'appt' ? 'Finding the time you chose…' : 'Opening the days ahead…'; }
   /* 🎧 a customer portal link: their own loader (their Supplybot and name, remembered from their last visit on this device) */
   var PTL = q.get('portal') === '1', PTL_CL = null;
   if (PTL) { document.documentElement.classList.add('ptl'); try { var bp = localStorage.getItem('sbCustBotPic') || '', pb = document.getElementById('ptb'), w = document.createElement('div');
@@ -234,19 +249,21 @@
   (function () { var w = document.getElementById('wait'); for (var k = 0; k < 70; k++) { var st = document.createElement('span'); st.className = 'star';
       st.style.left = (Math.random() * 100) + '%'; st.style.top = (Math.random() * 100) + '%'; st.style.animationDelay = (Math.random() * 3) + 's'; st.style.animationDuration = (2 + Math.random() * 3) + 's';
       if (Math.random() < .2) { st.style.width = st.style.height = '3px'; } w.insertBefore(st, w.firstChild); }
-    (function () { var eq = document.getElementById('spin'), N = 36; for (var k = 0; k < N; k++) { var b = document.createElement('i'), x = k / (N - 1), h = .26 + .66 * Math.pow(Math.sin(Math.PI * (.12 + x * .82)), 1.2) * (.72 + .28 * Math.sin(k * 1.7));
+    if (BOOKM) { var eqb = document.getElementById('spin'); eqb.className = 'eq bk'; ['9:00', '10:00', '11:00', '12:00', '1:00', '2:00', '3:00', '4:00'].forEach(function (h) { var b = document.createElement('i'); b.textContent = h; eqb.appendChild(b); }); }
+    else (function () { var eq = document.getElementById('spin'), N = 36; for (var k = 0; k < N; k++) { var b = document.createElement('i'), x = k / (N - 1), h = .26 + .66 * Math.pow(Math.sin(Math.PI * (.12 + x * .82)), 1.2) * (.72 + .28 * Math.sin(k * 1.7));
       b.style.height = Math.round(h * 100) + '%'; b.style.animationDelay = (-Math.random()).toFixed(2) + 's'; b.style.animationDuration = (.45 + Math.random() * .7).toFixed(2) + 's'; eq.appendChild(b); } })();
-    var M = ['Get comfortable: your session is about to begin…', 'Headphones on 🎧 for the full experience', 'Let your shoulders drop…', 'Soften your gaze. Unclench your jaw…', 'Tuning every track to 432 Hz…', 'Your mind is slowing down to the rhythm…', 'Deep relaxation and focus, coming right up…'], n = 0, el = document.getElementById('msg');
+    var M = BOOKM === 'appt' ? ['Finding the time you chose…', 'Gathering the details…', 'Checking where to go…', 'Almost there…'] : BOOKM ? ['Opening the days ahead…', 'Checking which hours are still free…', 'Clearing a space on the schedule…', 'Gathering what each session includes…', 'Lining up the week for you…', 'Almost ready for you to pick a time…'] : ['Get comfortable: your session is about to begin…', 'Headphones on 🎧 for the full experience', 'Let your shoulders drop…', 'Soften your gaze. Unclench your jaw…', 'Tuning every track to 432 Hz…', 'Your mind is slowing down to the rhythm…', 'Deep relaxation and focus, coming right up…'], n = 0, el = document.getElementById('msg');
     /* ⏳ after 25 s: gentler words, because Google can take a while to wake the shop up */
-    setTimeout(function () { M = ['Stay with your breath: almost there…', 'Big libraries take a moment to open…', 'Let each breath out be a little longer…', 'Thank you for slowing down with us…', 'Nearly ready…']; n = -1; }, 25000);
+    setTimeout(function () { if (BOOKM) { M = ['Still gathering the open hours…', 'Google can take a moment to wake up…', 'Your time is worth the wait…', 'Nearly ready…']; n = -1; return; } M = ['Stay with your breath: almost there…', 'Big libraries take a moment to open…', 'Let each breath out be a little longer…', 'Thank you for slowing down with us…', 'Nearly ready…']; n = -1; }, 25000);
     window.__msgT = setInterval(function () { if (!el || el.style.display === 'none') return; el.classList.add('fade'); setTimeout(function () { n = (n + 1) % M.length; el.textContent = M[n]; el.classList.remove('fade'); }, 350); }, 2200); })();
 
   /* 🧘 breathe with it: in for 4 s while the logo grows, out for 6 s while it settles */
   (function () { var st = document.querySelector('#wait .stage'), b = document.getElementById('breath'); if (!st || !b) return; st.classList.add('breathe');
-    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = 'Breathe slowly…'; return; } } catch (x) {}
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = BOOKM ? 'Finding open hours…' : 'Breathe slowly…'; return; } } catch (x) {}
     function say(t) { b.classList.add('dim'); setTimeout(function () { b.textContent = t; b.classList.remove('dim'); }, 450); }
-    function cycle() { if (window.__sbDone) return; say('Breathe in…'); setTimeout(function () { if (!window.__sbDone) say('Breathe out…'); }, 4000); }
-    b.textContent = 'Breathe in…'; setTimeout(function () { say('Breathe out…'); }, 4000); setInterval(cycle, 10000); })();
+    var B1 = BOOKM === 'appt' ? 'Your place is held…' : BOOKM ? 'Finding open hours…' : 'Breathe in…', B2 = BOOKM === 'appt' ? 'Right this way…' : BOOKM ? 'Holding a place for you…' : 'Breathe out…';
+    function cycle() { if (window.__sbDone) return; say(B1); setTimeout(function () { if (!window.__sbDone) say(B2); }, 4000); }
+    b.textContent = B1; setTimeout(function () { say(B2); }, 4000); setInterval(cycle, 10000); })();
   /* 🏷 The loading screen wears the order link's theme: remembered from the last visit (instant), and asked for straight away */
   var LOOK_KEY = 'sbLook:' + q.get('shop');
   /* 🔖 the browser tab's icon: your header logo (or the order link's logo), trimmed and fitted into a square. Put back after the shop
@@ -270,7 +287,7 @@
         ln.href = 'https:' + '\x2F\x2F' + 'fonts.googleapis.com/css2?family=' + encodeURIComponent(L.font).replace(/%20/g, '+') + (L.axis || ':wght@400;600;800') + '&display=swap'; document.head.appendChild(ln); }
       r.setProperty('--font', '"' + L.font + '", -apple-system, "Segoe UI", Roboto, sans-serif'); }
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = L.bg;
-    if (L.title) { document.getElementById('title').textContent = L.title; document.title = L.title; }
+    if (L.title && !BOOKM) { document.getElementById('title').textContent = L.title; document.title = L.title; }
     var im = document.getElementById('lgo'); if (L.logo && /^data:image\/(png|jpeg|webp);base64,/.test(L.logo)) { im.src = L.logo; im.hidden = false;  }
     /* with your Supplybot in the middle, the order link's logo sits above him */
     if (BOTPIC && L.logo && /^data:image\/(png|jpeg|webp);base64,/.test(L.logo)) { var co = document.getElementById('co'); co.src = L.logo; co.hidden = false; }
