@@ -190,7 +190,7 @@
 <iframe id="shop" title="Shop" allow="autoplay; clipboard-write; fullscreen; web-share"></iframe>
 <script>
   /* ✏️ Your public shop deployment's Web app URL (ends in /exec), and the order link this page shows when no other is asked for */
-  var EXEC = "https://script.google.com/macros/s/AKfycbxdvW-7h5THV0QFbUX_bTLGyzVFMo0HJksHmKkifTb87fzhWeMiazfredd5iz2vW6rG5g/exec";
+  var EXEC = "https://script.google.com/macros/s/AKfycbyQNdeSgxfY0Te2MJyc-8RCI3ywXHs6HH6_2w_1HpCIzImyvdaR0SM5b1Qde46JSHW5Hg/exec";
   var SHOP = "0bf5d70823434753a1c07315b5b4265f";
   /* ✉️ ?join=1 (the link in "You're invited to join Supplybot" emails) goes straight to the Supplybot sign-up page */
   if (/[?&]join=1(&|$)/.test(location.search)) { try { document.title = 'Join Supplybot'; } catch (x) {} location.replace(EXEC + '?signup=1'); }
@@ -307,6 +307,27 @@
     if (done || !L || !L.bg) return; if (PTL_CL) { iconOf(L); try { localStorage.setItem(LOOK_KEY, JSON.stringify(L)); } catch (x) {} return; } __sbLdTo(45); look(L); try { localStorage.setItem(LOOK_KEY, JSON.stringify(L)); } catch (x) {} }).catch(function () { if (!done && n < 8) setTimeout(function () { lookNow(n + 1); }, 4000); }); })(0);
 
   /* The order page's server calls go straight to your deployment (the same five calls it makes on Google's page) */
+  /* 📜 shop fixes that ride with this website file: the paper scroll redraws whenever the page changes length (a search hides most tracks),
+     and the search results always land just below the pinned playlist and search bars */
+  var SBFIX = '(' + function () {
+    var D = document;
+    function nudge() { try { window.dispatchEvent(new Event('scroll')); } catch (x) {} }
+    var nq = 0; function soon() { if (nq) return; nq = requestAnimationFrame(function () { nq = 0; nudge(); }); }
+    function watch() { if (!D.body) return setTimeout(watch, 50); try { var ro = new ResizeObserver(soon); ro.observe(D.body); var w = D.querySelector('.wrap'); if (w) ro.observe(w); } catch (x) {} }
+    watch();
+    function cover(y) { var m = 0, ih = innerHeight, now = Date.now(); if (!cover.L || now - cover.t > 8000) { cover.t = now; cover.L = [].filter.call(D.querySelectorAll('body *'), function (e) { var p = getComputedStyle(e).position; return p === 'sticky' || p === 'fixed'; }); }
+      cover.L.forEach(function (e) { if (!e.isConnected) return; var cs = getComputedStyle(e), p = cs.position; if (p !== 'sticky' && p !== 'fixed') return; if (cs.display === 'none' || cs.visibility === 'hidden') return; var r = e.getBoundingClientRect(); if (!r.width || !r.height || r.height > ih * .35) return; var b;
+        if (p === 'fixed') { if (r.top > ih * .3) return; b = r.bottom; } else { var t = parseFloat(cs.top); if (isNaN(t)) return; if (r.top > t + 1 && r.top + scrollY > y) return; var pa = e.parentElement && e.parentElement.getBoundingClientRect(); if (pa && pa.bottom + scrollY < y + 60) return; b = t + r.height; } if (b > m) m = b; }); return m; }
+    function first() { return [].filter.call(D.querySelectorAll('.it[data-k]'), function (c) { return c.offsetParent && !c.classList.contains('sf-hide') && !c.classList.contains('kw-hide'); })[0]; }
+    function place(h) { var r = h.getBoundingClientRect(), d = r.top - (cover(r.top + scrollY) + 14); if (Math.abs(d) > 3) { window.scrollTo(0, Math.max(0, scrollY + d)); nudge(); } }
+    function fit(force) { nudge(); if (D.documentElement.classList.contains('ly-spot')) return; var h = first(); if (!h) return; var r = h.getBoundingClientRect(), c = cover(r.top + scrollY);
+      if (!force && r.top >= c + 4 && r.top < innerHeight * .7) return; place(h); [300, 700, 1100, 1500].forEach(function (ms) { setTimeout(function () { place(h); }, ms); }); }
+    var t = 0;
+    D.addEventListener('input', function (e) { var i = e.target; if (!i || !i.closest) return; if (i.closest('.sf-bar')) { clearTimeout(t); t = setTimeout(function () { fit(false); }, 320); } else if (i.closest('.hero-find')) soon(); }, true);
+    /* the banner search's count and Enter jump to the results: land them below the bars, not under them */
+    D.addEventListener('click', function (e) { var s = e.target && e.target.closest && e.target.closest('.hero-find small'); if (s) setTimeout(function () { fit(true); }, 80); }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.hero-find')) setTimeout(function () { fit(true); }, 220); }, true);
+  } + ')();';
   var SHIM = '(' + function (EXEC) {
     function call(fn, args) {
       return fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
@@ -366,7 +387,7 @@
     try { var r = indexedDB.open('sbSite', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onerror = function () { end(null); };
       r.onsuccess = function () { try { var tx = r.result.transaction('kv', op === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('kv');
         if (op === 'get') { var g = st.get(k); g.onsuccess = function () { end(g.result || null); }; g.onerror = function () { end(null); }; } else { st.put(v, k); tx.oncomplete = function () { end(true); }; tx.onerror = function () { end(false); }; } } catch (x) { end(null); } }; } catch (x) { end(null); } }
-  function writePage(html, title) { var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script>';
+  function writePage(html, title) { var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script><script>' + SBFIX + '<\/script>';
     var h = String(html); h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
     window.__sbIn = 1; document.open(); document.write(h); document.close(); putIcon(1); if (title) document.title = title; }
   function load() { if (load.tried || !PKEEP) return load0(); load.tried = 1;
@@ -383,7 +404,7 @@
         if (!d || d.err || !d.html) { reason((d && d.err) || 'No page yet.'); return again(15000); }
         if (PKEEP) sbIdb('set', PKEY, { html: String(d.html), title: d.title || '', t: Date.now() });
         done = true; __sbLdTo(88); __sbLdDone(function () {
-        var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script>';
+        var head = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>' + SHIM + '<\/script><script>' + SBFIX + '<\/script>';
         var h = String(d.html);
         h = /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, function (m) { return m + head; }) : head + h;
         window.__sbIn = 1; document.open(); document.write(h); document.close(); putIcon(1);
